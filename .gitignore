@@ -5,4 +5,3 @@ logs
 *.log
 scraped_urls.json
 .DS_Store
-package-lock.json
