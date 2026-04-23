@@ -6,7 +6,6 @@ import { translator } from './translators/google';
 import { insertNews, checkExists, generateSlug, calculateReadTime, NewsInsert } from './db/news';
 import { applyNewsTemplate } from './formatters/template';
 import { CONFIG } from './config';
-import { scheduleDailyScrape } from './scheduler/cron';
 import { historyManager } from './utils/history';
 import dotenv from 'dotenv';
 
@@ -19,22 +18,11 @@ async function main() {
   await categoryCache.init();
   await historyManager.init();
   
-  const scrapeOnStart = process.env.SCRAPE_ON_START === 'true' || true; // Set to true for initial run
-  
-  if (scrapeOnStart) {
-    logger.info('[Main] Starting initial scrape...');
-    await runScraper();
-  }
+  logger.info('[Main] Starting scrape run...');
+  await runScraper();
 
-  if (process.argv.includes('--test')) {
-    logger.info('[Main] Test run complete. Exiting process.');
-    process.exit(0);
-  }
-
-  // Start scheduler
-  scheduleDailyScrape(runScraper);
-  
-  logger.info(`[Main] Scheduler started. Cron: ${process.env.CRON_SCHEDULE || '0 2 * * *'}`);
+  logger.info('[Main] Scrape run complete. Exiting.');
+  process.exit(0);
 }
 
 export async function runScraper() {

@@ -123,8 +123,12 @@ export class HistoryManager {
         });
         logger.info(`[History] Saved ${this.scrapedUrls.size} URLs to Gist ${this.gistId}.`);
       }
-    } catch (error) {
-      logger.error('[History] Failed to save to Gist:', error);
+    } catch (error: any) {
+      if (error.response?.status === 403) {
+        logger.error('[History] Failed to save to Gist: 403 Forbidden. Your GH_PAT might be missing the "gist" scope or has expired.');
+      } else {
+        logger.error('[History] Failed to save to Gist:', error.message || error);
+      }
     }
   }
 }
